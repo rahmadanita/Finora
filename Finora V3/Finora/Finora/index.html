@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora - Dashboard</title>
+    <!-- FontAwesome & Custom CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+        <div>
+            <a href="index.html" class="brand">
+                <div class="brand-icon">F</div>
+                <span>Finora</span>
+            </a>
+            <nav>
+                <a href="index.html" class="nav-link active">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="transaksi.html" class="nav-link">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Kelola Transaksi</span>
+                </a>
+                <a href="riwayat.html" class="nav-link">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Riwayat & Daftar</span>
+                </a>
+                <a href="laporan.html" class="nav-link">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Laporan Keuangan</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <h1>Dashboard Utama</h1>
+            
+            <!-- MENU KELOLA AKUN / BUKU KAS (Pojok Kanan Atas) -->
+            <div class="user-menu-container" style="position: relative;">
+                <div onclick="toggleAccountMenu()" style="cursor: pointer; display: flex; align-items: center; gap: 10px; background: #fff; padding: 8px 16px; border-radius: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e8dfd8;">
+                    <div style="width: 32px; height: 32px; background: var(--brown); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px;">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <span id="active-account-label" style="font-size: 14px; font-weight: 600; color: #65432e;">Kelola Akun</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: #888;"></i>
+                </div>
+
+                <!-- DROPDOWN POP-UP MANAJEMEN BUKU KAS -->
+                <div id="account-dropdown" class="hidden" style="position: absolute; right: 0; top: 55px; width: 320px; background: white; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #eee; z-index: 1000; padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 12px;">
+                        <h3 style="font-size: 14px; font-weight: bold; color: #333; margin: 0;">Pilih / Kelola Buku Kas</h3>
+                        <button onclick="toggleAccountMenu()" style="background: none; border: none; cursor: pointer; color: #888; font-size: 16px;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <!-- Daftar Akun (Klik untuk aktifkan akun tertentu) -->
+                    <div id="dropdown-account-list" style="max-height: 180px; overflow-y: auto; margin-bottom: 12px;">
+                        <!-- Dirender otomatis oleh app.js -->
+                    </div>
+
+                    <!-- Tombol Utama untuk Memunculkan Form -->
+                    <button id="btn-show-form" onclick="showAddAccountForm()" style="width: 100%; background: #f4e7d8; color: #65432e; border: none; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; margin-bottom: 10px;">
+                        <i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Buat Akun Baru
+                    </button>
+
+                    <!-- Form Tambah / Edit Akun (Default Tersembunyi / Hidden) -->
+                    <div id="form-container-box" class="hidden" style="background: #fdfbf7; padding: 12px; border-radius: 10px; border: 1px dashed #d1c2b4;">
+                        <p id="account-form-title" style="font-size: 12px; font-weight: bold; color: #65432e; margin: 0 0 8px 0;">+ Tambah Akun Baru</p>
+                        <input type="hidden" id="edit-account-index" value="">
+                        <input type="text" id="input-acc-name" placeholder="Nama Akun (misal: Uang Jajan)" style="width: 100%; padding: 6px 10px; font-size: 12px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 6px; box-sizing: border-box;">
+                        <input type="number" id="input-acc-balance" placeholder="Saldo Awal (Rp)" style="width: 100%; padding: 6px 10px; font-size: 12px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px; box-sizing: border-box;">
+                        <div style="display: flex; gap: 6px;">
+                            <button onclick="saveAccount()" style="flex: 1; background: #65432e; color: white; border: none; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">Simpan</button>
+                            <button onclick="hideAccountForm()" style="background: #e0e0e0; color: #333; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;">Batal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTAINER KONTEN -->
+        <main class="content">
+            <section class="space-y-6">
+                <!-- Info Akun yang Sedang Aktif -->
+                <div style="background: #fff; padding: 10px 16px; border-radius: 10px; border-left: 4px solid #65432e; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 13px; color: #666;">Akun Aktif Saat Ini: <strong id="current-active-badge" style="color: #65432e;">-</strong></span>
+                    <span style="font-size: 12px; color: #888;">(Transaksi & saldo di bawah khusus untuk akun ini)</span>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-grid">
+                    <div class="summary-card balance">
+                        <div class="summary-icon"><i class="fa-solid fa-wallet"></i></div>
+                        <p>Total Saldo Akun</p>
+                        <h2 id="dash-saldo">Rp 0</h2>
+                        <small>Saldo Awal + Masuk - Keluar</small>
+                    </div>
+                    <div class="summary-card income">
+                        <div class="summary-icon"><i class="fa-solid fa-arrow-up" style="color: var(--green);"></i></div>
+                        <p>Total Pemasukan</p>
+                        <h2 id="dash-pemasukan" class="green-text">Rp 0</h2>
+                        <small>Pendapatan Masuk</small>
+                    </div>
+                    <div class="summary-card expense">
+                        <div class="summary-icon"><i class="fa-solid fa-arrow-down" style="color: var(--red);"></i></div>
+                        <p>Total Pengeluaran</p>
+                        <h2 id="dash-pengeluaran" class="red-text">Rp 0</h2>
+                        <small>Pengeluaran Keluar</small>
+                    </div>
+                </div>
+
+                <!-- Transaksi Terakhir Panel -->
+                <div class="panel">
+                    <div class="section-row">
+                        <h2>TRANSAKSI TERAKHIR (Akun Ini)</h2>
+                        <a href="riwayat.html" class="text-link">Lihat Semua</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Keterangan</th>
+                                    <th>Kategori</th>
+                                    <th>Jenis</th>
+                                    <th>Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-recent-list">
+                                <!-- Data dimuat otomatis via app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>

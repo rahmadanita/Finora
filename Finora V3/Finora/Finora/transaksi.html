@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora - Kelola Transaksi</title>
+    <!-- FontAwesome & Custom CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+        <div>
+            <a href="index.html" class="brand">
+                <div class="brand-icon">F</div>
+                <span>Finora</span>
+            </a>
+            <nav>
+                <a href="index.html" class="nav-link">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="transaksi.html" class="nav-link active">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Kelola Transaksi</span>
+                </a>
+                <a href="riwayat.html" class="nav-link">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Riwayat & Daftar</span>
+                </a>
+                <a href="laporan.html" class="nav-link">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Laporan Keuangan</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <h1>Kelola Transaksi</h1>
+            <div class="user-menu-container" style="position: relative;">
+                <div onclick="toggleAccountMenu()" style="cursor: pointer; display: flex; align-items: center; gap: 10px; background: #fff; padding: 8px 16px; border-radius: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e8dfd8;">
+                    <div style="width: 32px; height: 32px; background: var(--brown); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px;">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <span id="active-account-label" style="font-size: 14px; font-weight: 600; color: #65432e;">Kelola Akun</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: #888;"></i>
+                </div>
+
+                <div id="account-dropdown" class="hidden" style="position: absolute; right: 0; top: 55px; width: 320px; background: white; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #eee; z-index: 1000; padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 12px;">
+                        <h3 style="font-size: 14px; font-weight: bold; color: #333; margin: 0;">Pilih / Kelola Buku Kas</h3>
+                        <button onclick="toggleAccountMenu()" style="background: none; border: none; cursor: pointer; color: #888; font-size: 16px;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div id="dropdown-account-list" style="max-height: 180px; overflow-y: auto; margin-bottom: 12px;"></div>
+                    <button id="btn-show-form" onclick="showAddAccountForm()" style="width: 100%; background: #f4e7d8; color: #65432e; border: none; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;">
+                        <i class="fa-solid fa-plus"></i> Buat Akun Baru
+                    </button>
+                    <div id="form-container-box" class="hidden" style="background: #fdfbf7; padding: 12px; border-radius: 10px; border: 1px dashed #d1c2b4;">
+                        <p id="account-form-title" style="font-size: 12px; font-weight: bold; color: #65432e; margin: 0 0 8px 0;">+ Tambah Akun Baru</p>
+                        <input type="hidden" id="edit-account-index" value="">
+                        <input type="text" id="input-acc-name" placeholder="Nama Akun (misal: Uang Jajan)" style="width: 100%; padding: 6px 10px; font-size: 12px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 6px; box-sizing: border-box;">
+                        <input type="number" id="input-acc-balance" placeholder="Saldo Awal (Rp)" style="width: 100%; padding: 6px 10px; font-size: 12px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px; box-sizing: border-box;">
+                        <div style="display: flex; gap: 6px;">
+                            <button onclick="saveAccount()" style="flex: 1; background: #65432e; color: white; border: none; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">Simpan</button>
+                            <button onclick="hideAccountForm()" style="background: #e0e0e0; color: #333; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;">Batal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTAINER FORM TAMBAH TRANSAKSI -->
+        <main class="content">
+            <div class="panel" style="max-width: 700px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 16px;">
+                <h2 id="form-title" style="font-size: 16px; font-weight: bold; margin-bottom: 20px; color: #333;">TAMBAH TRANSAKSI BARU</h2>
+                
+                <form onsubmit="saveTransaction(event)">
+                    <input type="hidden" id="edit-id" value="">
+
+                    <!-- Pilihan Jenis Transaksi -->
+                    <div style="margin-bottom: 18px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #555; display: block; margin-bottom: 8px;">Jenis Transaksi</label>
+                        <div style="display: flex; gap: 12px;">
+                            <label class="radio-card active" style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                <input type="radio" name="jenis" value="Masuk" checked onclick="toggleTypeStyle(this)">
+                                <span style="font-size: 13px; font-weight: bold; color: #398d59;"><i class="fa-solid fa-circle-plus"></i> PEMASUKAN (+)</span>
+                            </label>
+                            <label class="radio-card" style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                <input type="radio" name="jenis" value="Keluar" onclick="toggleTypeStyle(this)">
+                                <span style="font-size: 13px; font-weight: bold; color: #d85c4f;"><i class="fa-solid fa-circle-minus"></i> PENGELUARAN (-)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tanggal Transaksi -->
+                    <div style="margin-bottom: 18px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #555; display: block; margin-bottom: 6px;">Tanggal</label>
+                        <input type="date" id="form-tanggal" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+                    </div>
+
+                    <!-- Jumlah / Nominal -->
+                    <div style="margin-bottom: 18px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #555; display: block; margin-bottom: 6px;">Jumlah / Nominal (Rp)</label>
+                        <input type="number" id="form-nominal" placeholder="0" required min="1" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+                    </div>
+
+                    <!-- Catatan / Keterangan -->
+                    <div style="margin-bottom: 24px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #555; display: block; margin-bottom: 6px;">Catatan / Keterangan</label>
+                        <textarea id="form-keterangan" rows="3" placeholder="Contoh: Beli tumbler minum, Di kasih kakak, dll..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; box-sizing: border-box;"></textarea>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <a href="riwayat.html" style="padding: 10px 20px; background: #e0e0e0; color: #333; text-decoration: none; border-radius: 8px; font-size: 13px;">Batal</a>
+                        <button type="submit" style="padding: 10px 24px; background: #65432e; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer;">
+                            <i class="fa-solid fa-floppy-disk"></i> SIMPAN TRANSAKSI
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
